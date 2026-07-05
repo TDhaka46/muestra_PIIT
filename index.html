@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SATELLITE-TRACK v2.4 — Fleet Operations</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.7.0/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg-canvas:#080e1a;--bg-base:#0c1422;--bg-surface:#101c2e;--bg-raised:#142035;--bg-overlay:#192840;--bg-hover:#1e3049;--border-s:rgba(255,255,255,0.06);--border-d:rgba(255,255,255,0.10);--border-b:rgba(255,255,255,0.16);--accent:#2563eb;--accent-l:#3b82f6;--accent-m:rgba(37,99,235,0.12);--crit:#f43f5e;--crit-bg:rgba(244,63,94,0.10);--crit-br:rgba(244,63,94,0.28);--warn:#f59e0b;--warn-bg:rgba(245,158,11,0.10);--warn-br:rgba(245,158,11,0.28);--ok:#10b981;--ok-bg:rgba(16,185,129,0.10);--ok-br:rgba(16,185,129,0.28);--info:#06b6d4;--info-bg:rgba(6,182,212,0.10);--info-br:rgba(6,182,212,0.28);--violet:#8b5cf6;--violet-bg:rgba(139,92,246,0.10);--tx1:#f0f4ff;--tx2:#8fa3c0;--tx3:#4d6480;--tx4:#2d4060;--r-sm:4px;--r-md:6px;--r-lg:10px;--r-xl:14px;--sw:56px;--sw-o:200px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:12px;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg-canvas);color:var(--tx1);line-height:1.5;min-height:100vh;overflow-x:hidden;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button,select,input,textarea{font-family:inherit;}
+button{cursor:pointer;border:none;background:none;}
+.shell{display:flex;height:100vh;overflow:hidden;}
+.topbar{position:fixed;top:0;left:0;right:0;height:46px;z-index:200;background:var(--bg-surface);border-bottom:1px solid var(--border-s);display:flex;align-items:center;padding:0 16px 0 0;}
+.tb-brand{width:var(--sw);flex-shrink:0;display:flex;align-items:center;justify-content:center;height:100%;border-right:1px solid var(--border-s);}
+.brand-mk{width:28px;height:28px;border-radius:var(--r-md);background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;}
+.tb-center{flex:1;display:flex;align-items:center;padding:0 16px;gap:8px;}
+.tb-app{font-size:13px;font-weight:600;color:var(--tx1);}
+.tb-ver{font-size:10px;font-weight:600;color:var(--accent-l);background:var(--accent-m);border:1px solid rgba(37,99,235,0.22);border-radius:var(--r-sm);padding:1px 5px;}
+.tb-div{width:1px;height:16px;background:var(--border-s);}
+.tb-sub{font-size:10px;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:6px;}
+.live-pill{display:flex;align-items:center;gap:5px;background:var(--ok-bg);border:1px solid var(--ok-br);border-radius:20px;padding:3px 9px;font-size:10px;font-weight:600;color:var(--ok);}
+.pulse{width:5px;height:5px;border-radius:50%;background:var(--ok);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(.8);}}
+.tb-btn{width:30px;height:30px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;color:var(--tx3);font-size:15px;transition:background .15s,color .15s;}
+.tb-btn:hover{background:var(--bg-hover);color:var(--tx2);}
+.user-btn{display:flex;align-items:center;gap:7px;background:var(--bg-raised);border:1px solid var(--border-d);border-radius:var(--r-md);padding:3px 9px 3px 4px;font-size:11px;color:var(--tx2);font-weight:500;transition:all .15s;}
+.user-btn:hover{background:var(--bg-hover);border-color:var(--border-b);}
+.user-av{width:22px;height:22px;border-radius:var(--r-sm);background:linear-gradient(135deg,#1d4ed8,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;}
+.sidebar{position:fixed;top:46px;left:0;bottom:0;z-index:150;width:var(--sw);background:var(--bg-surface);border-right:1px solid var(--border-s);display:flex;flex-direction:column;transition:width .2s cubic-bezier(.4,0,.2,1);overflow:hidden;}
+.sidebar:hover{width:var(--sw-o);}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:11px;font-weight:500;color:var(--tx3);cursor:pointer;transition:all .15s;white-space:nowrap;border-left:3px solid transparent;}
+.nav-item:hover{background:var(--bg-raised);color:var(--tx2);}
+.nav-item.active{background:var(--accent-m);color:var(--accent-l);border-left-color:var(--accent-l);}
+.nav-item i{font-size:16px;flex-shrink:0;width:18px;}
+.nav-lbl{opacity:0;transition:opacity .15s .05s;}
+.sidebar:hover .nav-lbl{opacity:1;}
+.nav-badge{margin-left:auto;background:var(--crit);color:#fff;border-radius:10px;padding:1px 5px;font-size:9px;font-weight:700;opacity:0;transition:opacity .15s .05s;}
+.sidebar:hover .nav-badge{opacity:1;}
+.main{margin-top:46px;margin-left:var(--sw);flex:1;overflow-y:auto;background:var(--bg-canvas);transition:margin-left .2s;}
+.page{display:none;animation:pageIn .25s ease both;}
+.page.active{display:block;}
+@keyframes pageIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.ph{padding:18px 20px 0;display:flex;align-items:flex-start;gap:14px;}
+.ph-icon{width:38px;height:38px;border-radius:var(--r-lg);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:19px;margin-top:1px;}
+.phi-blue{background:var(--accent-m);color:var(--accent-l);}
+.phi-red{background:var(--crit-bg);color:var(--crit);}
+.phi-violet{background:var(--violet-bg);color:var(--violet);}
+.ph-eye{font-size:9px;font-weight:600;color:var(--tx3);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;}
+.ph-title{font-size:17px;font-weight:600;color:var(--tx1);letter-spacing:-.2px;}
+.ph-sub{font-size:11px;color:var(--tx3);margin-top:2px;}
+.ph-right{margin-left:auto;display:flex;align-items:center;gap:7px;margin-top:2px;}
+.content{padding:16px 20px 48px;display:flex;flex-direction:column;gap:14px;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.kpi-card{background:var(--bg-surface);border:1px solid var(--border-s);border-radius:var(--r-lg);padding:14px 16px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s;}
+.kpi-card:hover{transform:translateY(-2px);border-color:var(--border-d);box-shadow:0 4px 16px rgba(0,0,0,.5);}
+.kpi-card::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:var(--r-sm) 0 0 var(--r-sm);}
+.kc-blue::after{background:var(--accent-l);}.kc-red::after{background:var(--crit);}.kc-green::after{background:var(--ok);}.kc-amber::after{background:var(--warn);}
+.kpi-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.kpi-lbl{font-size:10px;font-weight:600;color:var(--tx3);letter-spacing:.6px;text-transform:uppercase;}
+.kpi-ico{width:26px;height:26px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:13px;}
+.ki-blue{background:var(--accent-m);color:var(--accent-l);}.ki-red{background:var(--crit-bg);color:var(--crit);}.ki-green{background:var(--ok-bg);color:var(--ok);}.ki-amber{background:var(--warn-bg);color:var(--warn);}
+.kpi-val{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;letter-spacing:-1.5px;line-height:1;}
+.kv-blue{color:var(--accent-l);}.kv-red{color:var(--crit);}.kv-green{color:var(--ok);}.kv-amber{color:var(--warn);}
+.kpi-trend{font-size:10px;color:var(--tx3);margin-top:8px;}
+.tok{color:var(--crit);}.tok2{color:var(--ok);}
+.two-col{display:grid;grid-template-columns:1fr 260px;gap:12px;}
+.card{background:var(--bg-surface);border:1px solid var(--border-s);border-radius:var(--r-lg);overflow:hidden;transition:border-color .2s;}
+.card:hover{border-color:var(--border-d);}
+.card-hdr{padding:11px 16px;border-bottom:1px solid var(--border-s);display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.15);}
+.card-title{font-size:10px;font-weight:600;color:var(--tx2);letter-spacing:.6px;text-transform:uppercase;}
+.badge{display:inline-flex;align-items:center;gap:3px;border-radius:var(--r-sm);padding:2px 7px;font-size:9px;font-weight:700;letter-spacing:.3px;}
+.b-blue{background:var(--accent-m);color:var(--accent-l);border:1px solid rgba(37,99,235,.22);}
+.b-red{background:var(--crit-bg);color:var(--crit);border:1px solid var(--crit-br);}
+.b-amber{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-br);}
+.b-green{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-br);}
+.b-cyan{background:var(--info-bg);color:var(--info);border:1px solid var(--info-br);}
+.b-violet{background:var(--violet-bg);color:var(--violet);border:1px solid rgba(139,92,246,.22);}
+.dt{width:100%;border-collapse:collapse;}
+.dt thead th{padding:8px 14px;text-align:left;font-size:9px;font-weight:600;color:var(--tx4);letter-spacing:.9px;text-transform:uppercase;border-bottom:1px solid var(--border-s);background:rgba(0,0,0,.2);}
+.dt tbody td{padding:10px 14px;border-bottom:1px solid var(--border-s);vertical-align:middle;}
+.dt tbody tr{transition:background .12s;cursor:pointer;}
+.dt tbody tr:last-child td{border-bottom:none;}
+.dt tbody tr:hover td{background:var(--bg-raised);}
+.dt tbody tr.rc:hover td{background:rgba(244,63,94,.05);}
+.dt tbody tr.rw:hover td{background:rgba(245,158,11,.05);}
+.dt tbody td:first-child{position:relative;}
+.dt tbody tr.rc td:first-child::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--crit);}
+.dt tbody tr.rw td:first-child::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--warn);}
+.dt tbody tr.rot td:first-child::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--info);}
+.dt tbody tr.new-row td{animation:rowFlash .8s ease both;}
+@keyframes rowFlash{0%{background:rgba(37,99,235,.18);}100%{background:transparent;}}
+.aid{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;}
+.ac{color:var(--crit);}.aw{color:var(--warn);}.ao{color:var(--ok);}.aot{color:var(--info);}
+.spill{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:2px 9px;font-size:10px;font-weight:600;}
+.sp-c{background:var(--crit-bg);color:var(--crit);border:1px solid var(--crit-br);}
+.sp-w{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-br);}
+.sp-o{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-br);}
+.sp-i{background:var(--info-bg);color:var(--info);border:1px solid var(--info-br);}
+.sdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.sdc{background:var(--crit);box-shadow:0 0 4px var(--crit);}
+.sdw{background:var(--warn);box-shadow:0 0 4px var(--warn);}
+.sdo{background:var(--ok);box-shadow:0 0 4px var(--ok);}
+.sdi{background:var(--info);box-shadow:0 0 4px var(--info);}
+.rw-cell{display:flex;align-items:center;gap:6px;}
+.rul-t{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;min-width:52px;}
+.rul-tr{flex:1;max-width:50px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.rul-f{height:100%;border-radius:2px;}
+.prio{font-size:10px;font-weight:600;}
+.p1c{color:var(--crit);}.p2c{color:var(--warn);}.p3c{color:var(--ok);}.potc{color:var(--info);}
+.mcb-wrap{display:flex;align-items:flex-end;gap:4px;height:68px;}
+.mcb-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.mcb-bar{width:100%;border-radius:2px 2px 0 0;min-height:2px;transition:height .9s cubic-bezier(.34,1.56,.64,1);}
+.mcb-bar.hi{outline:2px solid rgba(255,255,255,.4);outline-offset:1px;filter:brightness(1.25);}
+.mcb-lbl{font-size:9px;color:var(--tx4);font-family:'JetBrains Mono',monospace;}
+.fr{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border-s);}
+.fr:last-child{border-bottom:none;}
+.fl-l{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--tx2);}
+.fl-sw{width:7px;height:7px;border-radius:2px;}
+.fl-tr{width:68px;height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;}
+.fl-f{height:100%;border-radius:2px;transition:width 1s .3s ease;}
+.fl-n{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;min-width:20px;text-align:right;}
+.ev-item{display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border-s);transition:background .12s;cursor:pointer;}
+.ev-item:last-child{border-bottom:none;}
+.ev-item:hover{background:var(--bg-raised);}
+.ev-item.ev-new{animation:evFlash .9s ease both;}
+@keyframes evFlash{0%{background:rgba(37,99,235,.15);}100%{background:transparent;}}
+.ev-ico{width:30px;height:30px;border-radius:var(--r-md);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px;}
+.ei-r{background:var(--crit-bg);color:var(--crit);}.ei-a{background:var(--warn-bg);color:var(--warn);}.ei-g{background:var(--ok-bg);color:var(--ok);}
+.ev-meta{display:flex;align-items:center;gap:6px;margin-bottom:2px;}
+.ev-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx4);}
+.ev-lbl{font-size:10px;font-weight:700;}
+.elr{color:var(--crit);}.ela{color:var(--warn);}.elg{color:var(--ok);}
+.ev-desc{font-size:10px;color:var(--tx3);line-height:1.5;}
+.sbar{position:fixed;bottom:0;left:var(--sw);right:0;height:26px;z-index:150;background:var(--bg-surface);border-top:1px solid var(--border-s);display:flex;align-items:center;font-size:9px;color:var(--tx4);transition:left .2s;}
+.sb-i{display:flex;align-items:center;gap:4px;padding:0 12px;height:100%;border-right:1px solid var(--border-s);}
+.sb-dot{width:4px;height:4px;border-radius:50%;}
+.sb-brand{margin-left:auto;padding:0 12px;}
+.tc-panel{position:fixed;top:46px;right:0;bottom:26px;z-index:180;width:340px;background:var(--bg-base);border-left:1px solid var(--border-d);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:-8px 0 32px rgba(0,0,0,.5);}
+.tc-panel.open{transform:translateX(0);}
+.main.console-open{margin-right:340px;}
+.sbar.console-open{right:340px;}
+.tc-header{padding:12px 16px;border-bottom:1px solid var(--border-d);display:flex;align-items:center;gap:10px;background:var(--bg-surface);flex-shrink:0;}
+.tc-header-icon{width:28px;height:28px;border-radius:var(--r-md);background:rgba(6,182,212,.12);color:var(--info);display:flex;align-items:center;justify-content:center;font-size:14px;}
+.tc-title{font-size:12px;font-weight:600;color:var(--tx1);flex:1;}
+.tc-close{width:26px;height:26px;border-radius:var(--r-sm);background:rgba(255,255,255,.05);border:1px solid var(--border-d);display:flex;align-items:center;justify-content:center;color:var(--tx3);font-size:14px;transition:all .15s;}
+.tc-close:hover{background:var(--crit-bg);border-color:var(--crit-br);color:var(--crit);}
+.tc-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px;}
+.tc-body::-webkit-scrollbar{width:4px;}
+.tc-body::-webkit-scrollbar-track{background:transparent;}
+.tc-body::-webkit-scrollbar-thumb{background:var(--border-d);border-radius:2px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg-label{font-size:10px;font-weight:600;color:var(--tx3);letter-spacing:.7px;text-transform:uppercase;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--bg-raised);border:1px solid var(--border-d);border-radius:var(--r-md);padding:7px 10px;color:var(--tx1);font-size:11px;outline:none;transition:border-color .15s,box-shadow .15s;appearance:none;}
+.fg select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234d6480' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:28px;}
+.fg input:focus,.fg select:focus{border-color:var(--accent-l);box-shadow:0 0 0 3px var(--accent-m);}
+.fg select option{background:#0c1422;color:#f0f4ff;}
+.ec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.ec-chip{display:flex;align-items:center;gap:6px;background:var(--bg-raised);border:1px solid var(--border-d);border-radius:var(--r-md);padding:6px 9px;cursor:pointer;transition:all .15s;font-size:10px;}
+.ec-chip:hover{border-color:var(--border-b);background:var(--bg-hover);}
+.ec-chip.selected-crit{background:var(--crit-bg);border-color:var(--crit-br);}
+.ec-chip.selected-warn{background:var(--warn-bg);border-color:var(--warn-br);}
+.ec-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.ec-code{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;flex:1;}
+.ec-desc{font-size:9px;color:var(--tx3);line-height:1.3;margin-top:1px;}
+.ec-sev-c{color:var(--crit);}.ec-sev-w{color:var(--warn);}
+.sev-row{display:flex;gap:6px;}
+.sev-btn{flex:1;padding:6px;border-radius:var(--r-md);font-size:10px;font-weight:700;border:1px solid var(--border-d);background:var(--bg-raised);color:var(--tx3);transition:all .15s;text-align:center;}
+.sev-btn:hover{border-color:var(--border-b);}
+.sev-btn.sel-crit{background:var(--crit-bg);border-color:var(--crit-br);color:var(--crit);}
+.sev-btn.sel-warn{background:var(--warn-bg);border-color:var(--warn-br);color:var(--warn);}
+.sev-btn.sel-ok{background:var(--ok-bg);border-color:var(--ok-br);color:var(--ok);}
+.tc-div{height:1px;background:var(--border-s);}
+.tc-section-title{font-size:10px;font-weight:600;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;}
+.btn-inject{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);border:1px solid rgba(37,99,235,.5);border-radius:var(--r-md);padding:10px 16px;font-size:12px;font-weight:600;color:#fff;transition:all .2s;box-shadow:0 2px 12px rgba(37,99,235,.25);}
+.btn-inject:hover{background:#1d4ed8;box-shadow:0 4px 20px rgba(37,99,235,.4);transform:translateY(-1px);}
+.btn-inject:active{transform:translateY(0);}
+.btn-inject:disabled{opacity:.4;cursor:default;pointer-events:none;}
+.btn-clear-log{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.04);border:1px solid var(--border-d);border-radius:var(--r-sm);padding:4px 10px;font-size:10px;color:var(--tx3);transition:all .15s;}
+.btn-clear-log:hover{background:var(--bg-hover);color:var(--tx2);}
+.tc-log{flex-shrink:0;height:180px;overflow-y:auto;background:#04080f;border:1px solid var(--border-d);border-radius:var(--r-md);padding:10px;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.7;}
+.tc-log::-webkit-scrollbar{width:4px;}
+.tc-log::-webkit-scrollbar-track{background:transparent;}
+.tc-log::-webkit-scrollbar-thumb{background:var(--border-d);border-radius:2px;}
+.log-line{display:flex;gap:8px;animation:logIn .2s ease;}
+@keyframes logIn{from{opacity:0;transform:translateX(-4px);}to{opacity:1;transform:translateX(0);}}
+.log-ok{color:var(--ok);}.log-err{color:var(--crit);}.log-warn{color:var(--warn);}.log-info{color:var(--info);}.log-sys{color:var(--tx3);}
+.tc-fab{position:fixed;bottom:38px;right:16px;z-index:170;display:flex;align-items:center;gap:8px;background:var(--info);border:none;border-radius:22px;padding:8px 16px 8px 10px;font-size:12px;font-weight:600;color:#fff;box-shadow:0 4px 20px rgba(6,182,212,.35);transition:all .2s;cursor:pointer;}
+.tc-fab:hover{background:#0891b2;box-shadow:0 6px 28px rgba(6,182,212,.5);transform:translateY(-1px);}
+.tc-fab.active{background:var(--bg-raised);color:var(--tx2);border:1px solid var(--border-d);box-shadow:none;}
+.btn-back{display:flex;align-items:center;gap:6px;background:var(--bg-raised);border:1px solid var(--border-d);border-radius:var(--r-md);padding:4px 11px;font-size:11px;font-weight:500;color:var(--tx2);transition:all .15s;}
+.btn-back:hover{background:var(--bg-hover);border-color:var(--accent-l);color:var(--accent-l);}
+.btn-success{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:#065f46;border:1px solid rgba(16,185,129,.4);border-radius:var(--r-md);padding:11px 18px;font-size:12px;font-weight:600;color:var(--ok);transition:all .2s;}
+.btn-success:hover{background:#047857;transform:translateY(-1px);}
+.btn-blue-lg{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:#1e3a8a;border:1px solid rgba(37,99,235,.4);border-radius:var(--r-md);padding:11px 18px;font-size:12px;font-weight:600;color:var(--accent-l);transition:all .2s;}
+.btn-blue-lg:hover{background:#1d4ed8;color:#fff;transform:translateY(-1px);}
+.btn-ghost{display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:1px solid var(--border-d);border-radius:var(--r-md);padding:11px 18px;font-size:11px;font-weight:500;color:var(--tx3);transition:all .2s;}
+.btn-ghost:hover{background:var(--bg-raised);border-color:var(--border-b);color:var(--tx2);}
+.btn-ghost-sm{display:inline-flex;align-items:center;gap:4px;background:var(--accent-m);border:1px solid rgba(37,99,235,.22);border-radius:var(--r-sm);padding:3px 9px;font-size:10px;font-weight:600;color:var(--accent-l);transition:all .15s;}
+.btn-ghost-sm:hover{background:rgba(37,99,235,.2);border-color:rgba(37,99,235,.4);}
+.btn-ghost-sm:disabled{opacity:.3;cursor:default;pointer-events:none;}
+.btn-edit-sm{width:24px;height:24px;border-radius:var(--r-sm);background:var(--warn-bg);border:1px solid rgba(245,158,11,.22);display:inline-flex;align-items:center;justify-content:center;color:var(--warn);font-size:12px;transition:all .15s;}
+.btn-edit-sm:hover{background:rgba(245,158,11,.22);border-color:var(--warn-br);transform:scale(1.1);}
+.btn-row{display:flex;gap:8px;margin-bottom:8px;}
+.section-card{background:var(--bg-surface);border:1px solid var(--border-s);border-radius:var(--r-lg);overflow:hidden;}
+.section-card:hover{border-color:var(--border-d);}
+.sh{display:flex;align-items:center;gap:9px;padding:11px 16px;border-bottom:1px solid var(--border-s);background:rgba(0,0,0,.12);}
+.si{width:26px;height:26px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:13px;}
+.si-b{background:var(--accent-m);color:var(--accent-l);}.si-c{background:var(--info-bg);color:var(--info);}.si-r{background:var(--crit-bg);color:var(--crit);}.si-v{background:var(--violet-bg);color:var(--violet);}
+.sl{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;}
+.slb{color:var(--accent-l);}.sla{color:var(--warn);}.slr{color:var(--crit);}.slv{color:var(--violet);}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;padding:14px 16px;}
+.fi{display:flex;flex-direction:column;gap:3px;}
+.fl{font-size:9px;font-weight:600;color:var(--tx3);letter-spacing:.6px;text-transform:uppercase;}
+.fv{font-size:11px;color:var(--tx2);}
+.rul-badge{display:inline-flex;align-items:center;gap:6px;background:var(--crit-bg);border:1px solid var(--crit-br);border-radius:var(--r-md);padding:5px 11px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--crit);}
+.conf-track{width:100%;height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;margin-top:5px;}
+.conf-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--ok),var(--info));transition:width 1s .5s ease;}
+.ob{background:var(--bg-surface);border:1px solid var(--border-s);border-radius:var(--r-lg);overflow:hidden;margin-bottom:8px;}
+.ob:last-child{margin-bottom:0;}
+.ob:hover{border-color:var(--border-d);}
+.oh{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--border-s);background:rgba(0,0,0,.1);}
+.cp{display:inline-flex;align-items:center;gap:4px;background:var(--ok-bg);border:1px solid var(--ok-br);border-radius:20px;padding:2px 8px;font-size:9px;font-weight:700;color:var(--ok);}
+.cd{width:4px;height:4px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite;}
+.od{flex:1;padding:10px 14px;display:flex;flex-direction:column;gap:7px;}
+.or{display:flex;gap:8px;font-size:11px;}
+.ok2{color:var(--tx3);min-width:120px;flex-shrink:0;}
+.ov{color:var(--tx2);}.ov-hl{color:var(--warn);font-weight:600;}.ov-t{color:var(--info);font-family:'JetBrains Mono',monospace;font-weight:600;}.ov-ok{color:var(--ok);font-weight:500;}
+.oi{width:72px;border-left:1px solid var(--border-s);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--accent-l);opacity:.2;}
+.sf{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-br);border-radius:var(--r-sm);padding:2px 6px;font-size:9px;font-weight:700;}
+.sd2{background:var(--info-bg);color:var(--info);border:1px solid var(--info-br);border-radius:var(--r-sm);padding:2px 6px;font-size:9px;font-weight:700;}
+.stock-tag{display:inline-flex;align-items:center;gap:5px;background:var(--ok-bg);border:1px solid var(--ok-br);border-radius:var(--r-sm);padding:3px 9px;font-size:9px;font-weight:700;color:var(--ok);margin:10px 14px 8px;}
+.alert-box{display:flex;align-items:flex-start;gap:10px;background:var(--warn-bg);border:1px solid var(--warn-br);border-radius:var(--r-md);padding:11px 14px;margin-bottom:12px;}
+.info-box{display:flex;align-items:flex-start;gap:8px;background:var(--accent-m);border:1px solid rgba(37,99,235,.18);border-radius:var(--r-md);padding:9px 12px;font-size:10px;color:var(--tx3);line-height:1.5;}
+.hdr-status{display:flex;align-items:center;gap:6px;background:var(--warn-bg);border:1px solid var(--warn-br);border-radius:var(--r-md);padding:5px 12px;font-size:10px;font-weight:700;color:var(--warn);animation:tlPulse 2.5s ease-in-out infinite;}
+@keyframes tlPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.3);}50%{box-shadow:0 0 8px 2px rgba(245,158,11,0);}}
+.tl-rail{display:flex;align-items:center;background:var(--bg-raised);border:1px solid var(--border-s);border-radius:var(--r-lg);padding:12px 18px;}
+.tl-s{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;}
+.tl-s:not(:last-child)::after{content:'';position:absolute;top:12px;left:56%;width:calc(100% - 20px);height:1px;background:var(--border-d);}
+.tl-s.tl-d:not(:last-child)::after{background:var(--ok);opacity:.5;}
+.tl-n{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;margin-bottom:5px;z-index:1;position:relative;}
+.tnd{background:var(--ok);color:#fff;}.tna{background:var(--warn-bg);border:2px solid var(--warn);color:var(--warn);animation:tlPulse 2.2s ease-in-out infinite;}.tnp{background:var(--bg-overlay);border:1px solid var(--border-d);color:var(--tx4);}
+.tl-t{font-size:8px;color:var(--tx3);text-align:center;line-height:1.35;max-width:58px;white-space:pre-line;}
+.tl-td{color:var(--ok);opacity:.8;}.tl-ta{color:var(--warn);}
+.po{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.02);border:1px solid var(--border-s);border-radius:var(--r-lg);padding:11px 14px;cursor:pointer;transition:all .18s;position:relative;margin-bottom:7px;}
+.po:last-child{margin-bottom:0;}
+.po:hover{background:var(--bg-raised);border-color:var(--border-d);}
+.poc{background:var(--crit-bg);border-color:var(--crit-br);}.pow{background:var(--warn-bg);border-color:var(--warn-br);}.poo{background:var(--ok-bg);border-color:var(--ok-br);}
+.rr{width:17px;height:17px;border-radius:50%;border:2px solid var(--border-b);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.rrc{border-color:var(--crit);background:var(--crit-bg);}.rrw{border-color:var(--warn);background:var(--warn-bg);}.rro{border-color:var(--ok);background:var(--ok-bg);}
+.rd{width:6px;height:6px;border-radius:50%;display:none;}
+.pc{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;min-width:190px;}
+.pcc{color:var(--crit);}.pcw{color:var(--warn);}.pco{color:var(--ok);}
+.pm{font-size:10px;color:var(--tx3);line-height:1.4;flex:1;}
+.ai-b{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--violet-bg);border:1px solid rgba(139,92,246,.22);border-radius:var(--r-sm);padding:2px 6px;font-size:8px;font-weight:700;color:var(--violet);}
+.ss-bar{display:flex;background:var(--bg-raised);border:1px solid var(--border-d);border-radius:var(--r-lg);overflow:hidden;}
+.sc{flex:1;padding:10px 14px;border-right:1px solid var(--border-s);}
+.sc:last-child{border-right:none;}
+.sc-l{font-size:8px;font-weight:700;color:var(--tx4);letter-spacing:.8px;text-transform:uppercase;margin-bottom:3px;}
+.sc-v{font-size:11px;font-weight:600;}
+.jc{background:var(--bg-surface);border:1px solid var(--border-s);border-radius:var(--r-lg);padding:14px 16px;}
+textarea.ta{width:100%;min-height:76px;background:var(--bg-raised);border:1px solid var(--border-d);border-radius:var(--r-md);padding:9px 12px;color:var(--tx2);font-size:11px;resize:vertical;outline:none;line-height:1.6;transition:border-color .15s,box-shadow .15s;margin-top:8px;}
+textarea.ta:focus{border-color:var(--accent-l);box-shadow:0 0 0 3px var(--accent-m);}
+.toast-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(6px);animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.toast-c{background:var(--bg-raised);border:1px solid var(--ok-br);border-radius:var(--r-xl);padding:28px 32px;max-width:380px;width:90%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:toastIn .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes toastIn{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+.toast-ck{width:60px;height:60px;border-radius:50%;background:var(--ok-bg);border:2px solid var(--ok-br);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:26px;color:var(--ok);animation:ckPop .4s .1s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes ckPop{from{transform:scale(0);}to{transform:scale(1);}}
+.toast-t{font-size:15px;font-weight:600;color:var(--tx1);margin-bottom:7px;}
+.toast-s{font-size:11px;color:var(--tx3);line-height:1.65;margin-bottom:14px;}
+.ot-tag{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--info);background:var(--info-bg);border:1px solid var(--info-br);border-radius:var(--r-md);padding:6px 14px;display:inline-block;margin-bottom:16px;}
+.pt{width:100%;height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;margin-bottom:6px;}
+.pf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--ok),var(--info));animation:prRun 3.1s linear forwards;}
+@keyframes prRun{from{width:0%;}to{width:100%;}}
+.pn{font-size:9px;color:var(--tx4);}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="topbar">
+  <div class="tb-brand"><div class="brand-mk"><i class="ti ti-satellite"></i></div></div>
+  <div class="tb-center"><span class="tb-app">SATELLITE-TRACK</span><span class="tb-ver">v2.4</span><div class="tb-div"></div><span class="tb-sub">Fleet Operations · Minería Personal Transport</span></div>
+  <div class="tb-right">
+    <div class="live-pill"><span class="pulse"></span>EN VIVO</div>
+    <button class="tb-btn"><i class="ti ti-bell"></i></button>
+    <div class="user-btn"><div class="user-av">CA</div><span>Coord. Anthony</span></div>
+    <button class="tb-btn"><i class="ti ti-settings"></i></button>
+  </div>
+</div>
+<nav class="sidebar">
+  <div style="padding:8px 0;border-bottom:1px solid var(--border-s);">
+    <div class="nav-item"><i class="ti ti-layout-dashboard"></i><span class="nav-lbl">Dashboard</span></div>
+    <div class="nav-item active" onclick="goTo('dashboard')"><i class="ti ti-radar-2"></i><span class="nav-lbl">Monitoreo Activos</span><span class="nav-badge" id="nav-alert-count">2</span></div>
+    <div class="nav-item"><i class="ti ti-package"></i><span class="nav-lbl">Inventario ERP</span></div>
+    <div class="nav-item"><i class="ti ti-tool"></i><span class="nav-lbl">Gestión Taller</span></div>
+    <div class="nav-item"><i class="ti ti-chart-line"></i><span class="nav-lbl">Reportes</span></div>
+  </div>
+  <div style="padding:8px 0;margin-top:auto;">
+    <div class="nav-item" onclick="toggleConsole()"><i class="ti ti-terminal-2" style="color:var(--info);"></i><span class="nav-lbl" style="color:var(--info);">Consola Telemetría</span></div>
+  </div>
+</nav>
+<main class="main" id="main-area">
+  <div class="page active" id="page-dashboard">
+    <div class="ph">
+      <div class="ph-icon phi-blue"><i class="ti ti-radar-2"></i></div>
+      <div><div class="ph-eye">Módulo de Operaciones</div><div class="ph-title">Monitoreo de Flota en Tiempo Real</div><div class="ph-sub">Buses &amp; Camionetas · LSTM activo · Última sync: <span id="last-sync">22:14</span></div></div>
+      <div class="ph-right"><div class="badge b-blue"><i class="ti ti-satellite" style="font-size:9px;"></i> TELEMETRÍA ACTIVA</div><button class="btn-ghost-sm" onclick="toggleConsole()" style="gap:6px;"><i class="ti ti-terminal-2"></i> Consola</button></div>
+    </div>
+    <div class="content">
+      <div class="kpi-row">
+        <div class="kpi-card kc-blue"><div class="kpi-hdr"><span class="kpi-lbl">Flota Total</span><div class="kpi-ico ki-blue"><i class="ti ti-bus"></i></div></div><div class="kpi-val kv-blue" id="kpi-total">4</div><div class="kpi-trend"><span class="tok2">▲ 2</span> incorporadas este mes</div></div>
+        <div class="kpi-card kc-red"><div class="kpi-hdr"><span class="kpi-lbl">Críticos / Alerta</span><div class="kpi-ico ki-red"><i class="ti ti-alert-triangle"></i></div></div><div class="kpi-val kv-red" id="kpi-crit">1 / 1</div><div class="kpi-trend"><span class="tok">▲</span> Requieren acción</div></div>
+        <div class="kpi-card kc-green"><div class="kpi-hdr"><span class="kpi-lbl">Disponibilidad</span><div class="kpi-ico ki-green"><i class="ti ti-check"></i></div></div><div class="kpi-val kv-green" id="kpi-avail">91.7%</div><div class="kpi-trend"><span class="tok2">▲ 1.2%</span> vs semana anterior</div></div>
+        <div class="kpi-card kc-amber"><div class="kpi-hdr"><span class="kpi-lbl">RUL Promedio</span><div class="kpi-ico ki-amber"><i class="ti ti-hourglass"></i></div></div><div class="kpi-val kv-amber" id="kpi-rul">38h</div><div class="kpi-trend"><span class="tok">▼ 6h</span> vida útil restante</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-hdr"><span class="pulse"></span><span class="card-title">Monitoreo de Flota</span><div class="badge b-blue" style="margin-left:6px;">LIVE</div><span style="margin-left:auto;font-size:9px;color:var(--tx4);">Por prioridad · <span id="fleet-count">4</span> activos</span></div>
+          <table class="dt"><thead><tr><th>ID Activo</th><th>Tipo</th><th>Ruta</th><th>Estado Motor</th><th>Telemetría RUL</th><th>Prioridad</th><th>Acciones</th></tr></thead><tbody id="fleet-tbody"></tbody></table>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card"><div class="card-hdr"><i class="ti ti-chart-bar" style="color:var(--accent-l);font-size:12px;"></i><span class="card-title">RUL por Activo</span><span style="margin-left:auto;font-size:9px;color:var(--tx4);">Horas estimadas</span></div><div style="padding:12px 14px;"><div class="mcb-wrap" id="rul-bars"></div><div id="rul-labels" style="display:flex;gap:4px;margin-top:5px;"></div></div></div>
+          <div class="card"><div class="card-hdr"><i class="ti ti-layout-distribute-horizontal" style="color:var(--violet);font-size:12px;"></i><span class="card-title">Estado de Flota</span></div><div style="padding:10px 14px;" id="fleet-status-panel"></div></div>
+        </div>
+      </div>
+      <div class="card" id="events-panel"></div>
+    </div>
+  </div>
+  <div class="page" id="page-console">
+    <div class="ph" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:12px;"><button class="btn-back" onclick="goTo('dashboard')"><i class="ti ti-arrow-left"></i> Panel</button><div class="ph-icon phi-red"><i class="ti ti-clipboard-list"></i></div><div><div class="ph-eye">Diagnóstico Predictivo</div><div class="ph-title">Consola Prescriptiva — <span class="mono" style="color:var(--crit);">BUS-089</span></div><div class="ph-sub">Mercedes-Benz O 500 RS · Panamericana Norte · LSTM v3.1</div></div></div>
+      <div class="hdr-status"><i class="ti ti-clock"></i> EN ESPERA</div>
+    </div>
+    <div class="content">
+      <div class="tl-rail" id="tl-rail"></div>
+      <div class="section-card"><div class="sh"><div class="si si-b"><i class="ti ti-satellite"></i></div><span class="sl slb">Análisis Predictivo Satellital</span><span style="margin-left:auto;font-size:9px;color:var(--tx4);">Generado 22:14 · Confianza 94.2%</span></div>
+        <div class="ag">
+          <div class="fi"><div class="fl">Matrícula</div><div class="fv"><span class="mono" style="color:var(--accent-l);">BUS-089</span> <span style="color:var(--tx3);">· Mercedes-Benz O 500 RS</span></div></div>
+          <div class="fi"><div class="fl">Itinerario</div><div class="fv" style="color:var(--accent-l);">Ruta Nacional Panamericana Norte</div></div>
+          <div class="fi"><div class="fl">Módulo Afectado</div><div class="fv" style="color:var(--warn);">Caja Automatizada / Discos de Embrague</div></div>
+          <div class="fi"><div class="fl">Algoritmo</div><div class="fv"><span style="color:var(--tx2);">Red Neuronal Recurrente </span><span style="color:var(--warn);font-weight:600;">LSTM</span></div></div>
+          <div class="fi"><div class="fl">RUL del Componente</div><div class="rul-badge"><i class="ti ti-hourglass"></i> 14 Horas Operativas</div></div>
+          <div class="fi"><div class="fl">Confianza</div><div style="display:flex;align-items:baseline;gap:5px;margin-top:3px;"><span class="mono" style="font-size:18px;font-weight:700;color:var(--ok);">94.2%</span><span style="font-size:9px;color:var(--tx3);">Accuracy</span></div><div class="conf-track"><div class="conf-fill" id="conf-fill" style="width:0%;"></div></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="sh" style="background:transparent;border:none;padding-left:0;margin-bottom:8px;"><div class="si si-c"><i class="ti ti-settings"></i></div><span class="sl sla">Orquestación Logística Pre-asignada</span><div class="badge b-cyan" style="margin-left:auto;">API ERP SAP</div></div>
+        <div class="ob"><div class="oh"><span class="cp"><span class="cd"></span>CONECTADO</span><span style="font-size:10px;font-weight:600;color:var(--tx1);">Asignación de Infraestructura — Taller Base</span></div><div style="display:flex;"><div class="od"><div class="or"><span class="ok2">Entidad Taller</span><span class="ov">Taller Central Base Lima · Av. Materiales</span></div><div class="or"><span class="ok2">Recurso Reservado</span><span class="ov">Bahía Mecánica — <span class="ov-hl">FOSA N° 02</span></span></div><div class="or"><span class="ok2">Horario</span><span class="ov"><span class="ov-t">02:00 — 05:30 AM</span> <span class="ov-ok">· Sync GPS</span></span></div></div><div class="oi"><i class="ti ti-building-factory-2"></i></div></div></div>
+        <div class="ob"><div class="oh"><span class="cp"><span class="cd"></span>CONECTADO</span><span style="font-size:10px;font-weight:600;color:var(--tx1);">Aseguramiento de Componentes — Almacén</span></div><div style="display:flex;"><div style="flex:1;"><div class="stock-tag"><i class="ti ti-lock" style="font-size:9px;"></i> STOCK CONGELADO</div><table class="dt"><thead><tr><th>SKU</th><th>Descripción</th><th>Cant.</th><th>Estado</th></tr></thead><tbody><tr><td><span class="mono" style="color:var(--info);font-size:10px;font-weight:700;">TRN-9982-MB</span></td><td style="color:var(--tx2);">Kit Discos Transmisión O-500</td><td class="mono" style="color:var(--tx2);">01 Juego</td><td><span class="sf">CONGELADO</span></td></tr><tr><td><span class="mono" style="color:var(--info);font-size:10px;font-weight:700;">KTS-4412-SEN</span></td><td style="color:var(--tx2);">Sensor de Torque Electrónico</td><td class="mono" style="color:var(--tx2);">01 Ud.</td><td><span class="sf">CONGELADO</span></td></tr><tr><td><span class="mono" style="color:var(--info);font-size:10px;font-weight:700;">LIQ-7721-GEAR</span></td><td style="color:var(--tx2);">Aceite Sintético HD</td><td class="mono" style="color:var(--warn);">12 L</td><td><span class="sd2">DESPACHADO</span></td></tr></tbody></table></div><div class="oi"><i class="ti ti-building-warehouse"></i></div></div></div>
+      </div>
+      <div class="section-card"><div class="sh"><div class="si si-r"><i class="ti ti-shield-check"></i></div><span class="sl slr">Protocolo de Ejecución</span></div><div style="padding:14px 16px;"><div class="alert-box"><i class="ti ti-alert-triangle" style="font-size:16px;color:var(--warn);flex-shrink:0;margin-top:1px;"></i><div style="font-size:11px;font-weight:500;color:var(--tx1);line-height:1.55;">¿Autoriza el desvío automático de BUS-089 al taller base al finalizar el desembarque en la terminal?</div></div><div class="btn-row"><button class="btn-success" onclick="goTo('reconfig')"><i class="ti ti-rocket" style="font-size:14px;"></i> EJECUTAR DESVÍO Y APERTURAR OT</button><button class="btn-ghost" onclick="goTo('dashboard')"><i class="ti ti-x"></i> CANCELAR</button></div><div class="info-box"><i class="ti ti-info-circle" style="color:var(--accent-l);font-size:11px;flex-shrink:0;margin-top:1px;"></i><span>Al confirmar se despacha la OT a las tablets de los mecánicos de la Fosa 02.</span></div></div></div>
+    </div>
+  </div>
+  <div class="page" id="page-reconfig">
+    <div class="ph"><div style="display:flex;align-items:center;gap:10px;"><button class="btn-back" onclick="goTo('console')"><i class="ti ti-arrow-left"></i> Consola</button><div class="ph-icon phi-violet"><i class="ti ti-adjustments-horizontal"></i></div><div><div class="ph-eye">Validación de Coordinador</div><div class="ph-title">Reconfiguración de Prioridad Operativa</div><div class="ph-sub" id="rc-sub">BUS-089 · Intervención requiere confirmación</div></div></div><div class="ph-right"><div class="badge b-violet"><i class="ti ti-cpu" style="font-size:9px;"></i> LSTM SUGIERE P2</div></div></div>
+    <div class="content">
+      <div style="display:flex;align-items:center;gap:12px;background:var(--bg-raised);border:1px solid var(--border-d);border-radius:var(--r-lg);padding:12px 16px;">
+        <div style="width:40px;height:40px;border-radius:var(--r-lg);background:var(--accent-m);border:1px solid rgba(37,99,235,.22);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--accent-l);flex-shrink:0;"><i class="ti ti-bus"></i></div>
+        <div><div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;"><span style="font-size:11px;color:var(--tx3);">Activo:</span><span class="mono" style="font-size:13px;font-weight:700;color:var(--accent-l);" id="rc-id">BUS-089</span><span style="font-size:11px;color:var(--tx3);" id="rc-type">· Servicio Interprovincial</span><div class="badge b-red" id="rc-rul">RUL: 14h</div></div><div style="font-size:11px;color:var(--tx3);">Diagnóstico: <span style="color:var(--warn);font-weight:600;" id="rc-diag">Falla potencial en Sistema de Transmisión</span> · Inferencia LSTM</div></div>
+        <div class="badge b-violet" style="margin-left:auto;"><i class="ti ti-cpu" style="font-size:9px;"></i> IA ACTIVA</div>
+      </div>
+      <div class="section-card"><div class="sh"><div class="si si-b"><i class="ti ti-target"></i></div><span class="sl slb">Nivel de Urgencia en Taller</span></div><div style="padding:12px 14px;">
+        <div class="po" id="opt-p1" onclick="selectPrio('p1')"><div class="rr" id="rr-p1"><div class="rd" id="rd-p1" style="background:var(--crit);"></div></div><span class="pc pcc">P1 — CRÍTICO / INMEDIATO</span><i class="ti ti-arrow-right" style="font-size:10px;color:var(--tx4);flex-shrink:0;"></i><span class="pm">Riesgo inminente de varada con pasajeros en ruta.</span></div>
+        <div class="po pow" id="opt-p2" onclick="selectPrio('p2')"><div class="rr rrw" id="rr-p2"><div class="rd" id="rd-p2" style="display:block;background:var(--warn);"></div></div><span class="pc pcw">P2 — MODERADO / RETORNO</span><i class="ti ti-arrow-right" style="font-size:10px;color:var(--tx4);flex-shrink:0;"></i><span class="pm">Pasajeros con conexión urgente. Arribo a terminal autorizado.</span><div class="ai-b"><i class="ti ti-cpu" style="font-size:8px;"></i> IA</div></div>
+        <div class="po" id="opt-p3" onclick="selectPrio('p3')"><div class="rr" id="rr-p3"><div class="rd" id="rd-p3" style="background:var(--ok);"></div></div><span class="pc pco">P3 — BAJA / PREVENTIVO</span><i class="ti ti-arrow-right" style="font-size:10px;color:var(--tx4);flex-shrink:0;"></i><span class="pm">Unidad de retén sin penalización contractual activa.</span></div>
+      </div></div>
+      <div class="jc"><div style="display:flex;align-items:center;gap:8px;"><div class="si si-v"><i class="ti ti-file-description"></i></div><span class="sl slv">Justificación — Auditoría ERP</span><span style="margin-left:auto;font-size:9px;color:var(--tx4);" id="char-count">0 / 500</span></div><textarea class="ta" id="justif-txt" maxlength="500" oninput="updateChars()" placeholder="Ingrese la justificación del cambio...">El bus BUS-089 traslada pasajeros con transbordo confirmado a Chiclayo. Se extiende ruta 1.5 horas bajo monitoreo telemático estricto.</textarea></div>
+      <div class="ss-bar"><div class="sc"><div class="sc-l">Unidad</div><div class="sc-v mono" style="color:var(--accent-l);" id="s-unit">BUS-089</div></div><div class="sc"><div class="sc-l">Prioridad</div><div class="sc-v" id="summ-prio" style="color:var(--warn);">P2 — MODERADO</div></div><div class="sc"><div class="sc-l">RUL</div><div class="sc-v mono" style="color:var(--crit);" id="s-rul">14 h</div></div><div class="sc"><div class="sc-l">Fosa</div><div class="sc-v" style="color:var(--info);">N° 02</div></div><div class="sc"><div class="sc-l">Taller</div><div class="sc-v" style="color:var(--tx2);">Base Lima</div></div></div>
+      <div class="btn-row"><button class="btn-blue-lg" onclick="applyChange()"><i class="ti ti-check" style="font-size:15px;"></i> APLICAR CAMBIO Y REORDENAR</button><button class="btn-ghost" onclick="goTo('console')"><i class="ti ti-x"></i> CANCELAR</button></div>
+      <div class="info-box"><i class="ti ti-info-circle" style="color:var(--accent-l);font-size:11px;flex-shrink:0;margin-top:1px;"></i><span>Al aplicar: el cambio queda registrado en el ERP con trazabilidad completa y alimenta el reentrenamiento del modelo LSTM.</span></div>
+    </div>
+  </div>
+</main>
+<div class="sbar" id="statusbar"><div class="sb-i"><span class="sb-dot" style="background:var(--ok);box-shadow:0 0 4px var(--ok);"></span>Sistema operativo</div><div class="sb-i"><i class="ti ti-satellite" style="font-size:10px;"></i>&nbsp;Telemetría activa</div><div class="sb-i"><i class="ti ti-cpu" style="font-size:10px;"></i>&nbsp;LSTM v3.1</div><div class="sb-i" style="color:var(--crit);"><i class="ti ti-clock" style="font-size:10px;"></i>&nbsp;BUS-089 · RUL: 14h</div><div class="sb-brand">SATELLITE-TRACK © 2026 · Minería Personal Transport</div></div>
+<div class="tc-panel" id="tc-panel">
+  <div class="tc-header"><div class="tc-header-icon"><i class="ti ti-terminal-2"></i></div><span class="tc-title">Consola de Telemetría</span><div class="badge b-cyan" style="font-size:9px;">SIMULADOR</div><button class="tc-close" onclick="toggleConsole()"><i class="ti ti-x"></i></button></div>
+  <div class="tc-body">
+    <div class="fg"><div class="fg-label">Unidad</div><div class="fg-row"><div class="fg"><select id="tc-unit"><option value="BUS-089">BUS-089 · Bus Interprov.</option><option value="BUS-110">BUS-110 · Bus Interprov.</option><option value="BUS-102">BUS-102 · Bus Interprov.</option><option value="CAM-045">CAM-045 · Camioneta Van</option><option value="NEW">+ Nueva unidad...</option></select></div><div class="fg"><input id="tc-custom-id" placeholder="Ej: BUS-201" style="display:none;"></div></div></div>
+    <div class="fg"><div class="fg-label" style="margin-bottom:6px;">Código de Error</div><div class="ec-grid" id="ec-grid"></div></div>
+    <div class="fg"><div class="fg-label">O ingrese código personalizado</div><div class="fg-row"><div class="fg"><input id="tc-err-custom" placeholder="Ej: P0300" maxlength="8"></div><div class="fg"><input id="tc-err-desc" placeholder="Descripción corta"></div></div></div>
+    <div class="fg"><div class="fg-label">Severidad</div><div class="sev-row"><button class="sev-btn sel-crit" id="sev-crit" onclick="setSev('CRÍTICO')">CRÍTICO</button><button class="sev-btn" id="sev-warn" onclick="setSev('ALERTA')">ALERTA</button><button class="sev-btn" id="sev-ok" onclick="setSev('ESTABLE')">ESTABLE</button></div></div>
+    <div class="fg"><div class="fg-label">RUL Estimado (horas)</div><div class="fg-row"><div class="fg"><input type="number" id="tc-rul" min="1" max="200" value="14" placeholder="Horas restantes"></div><div class="fg"><select id="tc-prio"><option value="P1">P1 — ALTA</option><option value="P2" selected>P2 — MEDIA</option><option value="P3">P3 — BAJA</option></select></div></div></div>
+    <div class="fg"><div class="fg-label">Ruta / Descripción</div><input id="tc-route" placeholder="Ej: Lima → Trujillo" value="Lima → Trujillo"></div>
+    <div class="tc-div"></div>
+    <button class="btn-inject" id="btn-inject" onclick="injectTelemetry()"><i class="ti ti-send" style="font-size:14px;"></i> ENVIAR SEÑAL AL SISTEMA</button>
+    <div class="tc-div"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><span class="tc-section-title">Log de Transmisión</span><button class="btn-clear-log" onclick="clearLog()"><i class="ti ti-trash" style="font-size:11px;"></i> Limpiar</button></div>
+    <div class="tc-log" id="tc-log"></div>
+  </div>
+</div>
+<button class="tc-fab" id="tc-fab" onclick="toggleConsole()"><i class="ti ti-terminal-2" style="font-size:16px;"></i> Consola Telemetría</button>
+</div>
+<div class="toast-ov" id="toast" style="display:none;"><div class="toast-c"><div class="toast-ck"><i class="ti ti-check"></i></div><div class="toast-t">Orden de Trabajo Creada</div><div class="toast-s">Intervención registrada exitosamente en el ERP.<br>Taller notificado — materiales en tránsito a Fosa 02.</div><div class="ot-tag" id="ot-num">OT-2026-XXXX</div><div class="pt"><div class="pf"></div></div><div class="pn">Regresando al panel de monitoreo...</div></div></div>
+<script>
+let vehicles=[{id:'BUS-089',type:'Bus Interprov.',icon:'ti-bus',route:'Lima → Trujillo',status:'CRÍTICO',rulH:14,prio:'P1',ot:null,errors:['P0700','P2714']},{id:'BUS-110',type:'Bus Interprov.',icon:'ti-bus',route:'Lima → Huancayo',status:'ALERTA',rulH:22,prio:'P2',ot:null,errors:['P0300']},{id:'BUS-102',type:'Bus Interprov.',icon:'ti-bus',route:'Lima → Ica (T.A)',status:'ESTABLE',rulH:55,prio:'P3',ot:null,errors:[]},{id:'CAM-045',type:'Camioneta Van',icon:'ti-car',route:'Traslado Base',status:'ESTABLE',rulH:74,prio:'P3',ot:null,errors:[]}];
+let extraBars=[{id:'BUS-077',rulH:68,color:'#10b981'},{id:'CAM-031',rulH:85,color:'#06b6d4'},{id:'BUS-055',rulH:92,color:'#10b981'}];
+let events=[{sev:'red',ic:'ti-alert-triangle',t:'22:14',lbl:'ALERTA AUTOMÁTICA',lcl:'elr',chip:'b-red',chipT:'P1',desc:'BUS-089 reporta anomalía severa de torque — LSTM pre-asigna recursos.'},{sev:'amber',ic:'ti-clock',t:'22:08',lbl:'MANTENIMIENTO PRÓXIMO',lcl:'ela',chip:'b-amber',chipT:'P2',desc:'BUS-110 alcanza umbral de 22h RUL — inspección recomendada.'},{sev:'green',ic:'ti-circle-check',t:'22:04',lbl:'SINCRONIZACIÓN OK',lcl:'elg',chip:'b-green',chipT:'P3',desc:'BUS-102 y CAM-045 sincronizados — parámetros normales.'}];
+let reconfigId='BUS-089',selectedSev='CRÍTICO',consoleOpen=false,selectedEcCode=null;
+const errorCodes=[{code:'P0700',desc:'Sistema Transmisión',sev:'crit'},{code:'P2714',desc:'Presión Fluido Trans.',sev:'crit'},{code:'P0300',desc:'Falla Encendido Mult.',sev:'warn'},{code:'P0190',desc:'Sensor Presión Comb.',sev:'warn'},{code:'U0100',desc:'Pérdida Comun. ECU',sev:'crit'},{code:'P0420',desc:'Rendimiento Catalizad.',sev:'warn'},{code:'P0116',desc:'Temp. Refrigerante',sev:'warn'},{code:'C0035',desc:'Sensor Vel. Rueda FL',sev:'crit'}];
+function renderErrorCodes(){document.getElementById('ec-grid').innerHTML=errorCodes.map(e=>`<div class="ec-chip" id="ec-${e.code}" onclick="toggleEc('${e.code}','${e.sev}')"><span class="ec-dot" style="background:${e.sev==='crit'?'var(--crit)':'var(--warn)'};"></span><div><div class="ec-code ec-sev-${e.sev==='crit'?'c':'w'}">${e.code}</div><div class="ec-desc">${e.desc}</div></div></div>`).join('');}
+function toggleEc(code,sev){if(selectedEcCode===code){selectedEcCode=null;document.getElementById('ec-'+code).className='ec-chip';document.getElementById('tc-err-custom').value='';document.getElementById('tc-err-desc').value='';}else{if(selectedEcCode)document.getElementById('ec-'+selectedEcCode).className='ec-chip';selectedEcCode=code;document.getElementById('ec-'+code).className='ec-chip selected-'+(sev==='crit'?'crit':'warn');const meta=errorCodes.find(e=>e.code===code);document.getElementById('tc-err-custom').value=code;document.getElementById('tc-err-desc').value=meta.desc;setSev(sev==='crit'?'CRÍTICO':'ALERTA');}}
+function setSev(sev){selectedSev=sev;document.getElementById('sev-crit').className='sev-btn'+(sev==='CRÍTICO'?' sel-crit':'');document.getElementById('sev-warn').className='sev-btn'+(sev==='ALERTA'?' sel-warn':'');document.getElementById('sev-ok').className='sev-btn'+(sev==='ESTABLE'?' sel-ok':'');if(sev==='CRÍTICO'){if(!document.getElementById('tc-rul').value||parseInt(document.getElementById('tc-rul').value)>20)document.getElementById('tc-rul').value='14';document.getElementById('tc-prio').value='P1';}else if(sev==='ALERTA'){document.getElementById('tc-rul').value='22';document.getElementById('tc-prio').value='P2';}else{document.getElementById('tc-rul').value='75';document.getElementById('tc-prio').value='P3';}}
+document.getElementById('tc-unit').addEventListener('change',function(){const ci=document.getElementById('tc-custom-id');if(this.value==='NEW'){ci.style.display='block';ci.focus();}else{ci.style.display='none';const v=vehicles.find(x=>x.id===this.value);if(v){document.getElementById('tc-route').value=v.route;document.getElementById('tc-rul').value=v.rulH;setSev(v.status);document.getElementById('tc-prio').value=v.prio;}}});
+function injectTelemetry(){const unitSel=document.getElementById('tc-unit').value,customId=document.getElementById('tc-custom-id').value.trim().toUpperCase(),unitId=unitSel==='NEW'?(customId||'VEH-'+Math.floor(Math.random()*900+100)):unitSel,errorCode=document.getElementById('tc-err-custom').value.trim().toUpperCase()||'—',errorDesc=document.getElementById('tc-err-desc').value.trim()||'Señal recibida',rulH=parseInt(document.getElementById('tc-rul').value)||50,prio=document.getElementById('tc-prio').value,route=document.getElementById('tc-route').value.trim()||'Ruta no especificada',sev=selectedSev,now=new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});let existing=vehicles.find(v=>v.id===unitId),isNew=false;if(existing){existing.status=sev;existing.rulH=rulH;existing.prio=prio;existing.route=route;if(errorCode!=='—'&&!existing.errors.includes(errorCode))existing.errors.push(errorCode);}else{isNew=true;vehicles.push({id:unitId,type:'Bus Interprov.',icon:'ti-bus',route,status:sev,rulH,prio,ot:null,errors:errorCode!=='—'?[errorCode]:[]});vehicles.sort((a,b)=>({P1:0,P2:1,P3:2}[a.prio]||2)-({P1:0,P2:1,P3:2}[b.prio]||2));}
+const evSev=sev==='CRÍTICO'?'red':sev==='ALERTA'?'amber':'green',evLbl=sev==='CRÍTICO'?'ALERTA AUTOMÁTICA':sev==='ALERTA'?'SEÑAL DE ALERTA':'SEÑAL ESTABLE';
+events.unshift({sev:evSev,ic:evSev==='red'?'ti-alert-triangle':evSev==='amber'?'ti-alert-circle':'ti-circle-check',t:now.slice(0,5),lbl:evLbl,lcl:evSev==='red'?'elr':evSev==='amber'?'ela':'elg',chip:evSev==='red'?'b-red':evSev==='amber'?'b-amber':'b-green',chipT:prio,desc:errorCode!=='—'?`${unitId} transmite código ${errorCode} (${errorDesc}) — RUL estimado: ${rulH}h · LSTM procesando.`:`${unitId} actualización: ${sev} · RUL: ${rulH}h · ${route}`,isNew:true});
+if(events.length>8)events.pop();
+renderFleet(isNew?unitId:(existing?unitId:null));renderChart();renderFleetStatus();renderEvents(now.slice(0,5));updateKPIs();document.getElementById('last-sync').textContent=now.slice(0,5);
+const logClr=sev==='CRÍTICO'?'log-err':sev==='ALERTA'?'log-warn':'log-ok';
+addLog('log-sys',`[${now}] TX ──────────────────`);addLog(logClr,`  UNIT     ${unitId}`);if(errorCode!=='—')addLog(logClr,`  CODE     ${errorCode} — ${errorDesc}`);addLog(logClr,`  STATUS   ${sev} | RUL: ${rulH}h | ${prio}`);addLog('log-info',`  ROUTE    ${route}`);addLog('log-ok','  ✓ Dashboard actualizado');
+const btn=document.getElementById('btn-inject');btn.disabled=true;btn.innerHTML='<i class="ti ti-check" style="font-size:14px;"></i> ENVIADO';setTimeout(()=>{btn.disabled=false;btn.innerHTML='<i class="ti ti-send" style="font-size:14px;"></i> ENVIAR SEÑAL AL SISTEMA';},1500);}
+function addLog(cls,text){const log=document.getElementById('tc-log'),line=document.createElement('div');line.className='log-line';line.innerHTML=`<span class="${cls}">${text}</span>`;log.appendChild(line);log.scrollTop=log.scrollHeight;}
+function clearLog(){document.getElementById('tc-log').innerHTML='';addLog('log-sys',`[${new Date().toLocaleTimeString()}] Log limpiado.`);}
+function toggleConsole(){consoleOpen=!consoleOpen;const panel=document.getElementById('tc-panel'),main=document.getElementById('main-area'),sbar=document.getElementById('statusbar'),fab=document.getElementById('tc-fab');panel.classList.toggle('open',consoleOpen);main.classList.toggle('console-open',consoleOpen);sbar.classList.toggle('console-open',consoleOpen);fab.classList.toggle('active',consoleOpen);fab.innerHTML=consoleOpen?'<i class="ti ti-x" style="font-size:14px;"></i> Cerrar Consola':'<i class="ti ti-terminal-2" style="font-size:16px;"></i> Consola Telemetría';}
+function goTo(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');if(page==='console')setTimeout(()=>{const f=document.getElementById('conf-fill');if(f)f.style.width='94.2%';},400);document.getElementById('main-area').scrollTop=0;}
+function openReconfig(vehicleId){const v=vehicles.find(x=>x.id===vehicleId);if(!v)return;reconfigId=vehicleId;document.getElementById('rc-id').textContent=v.id;document.getElementById('rc-type').textContent='· '+v.type;document.getElementById('rc-rul').textContent='RUL: '+(v.ot?'Agendado':v.rulH+'h');document.getElementById('s-unit').textContent=v.id;document.getElementById('s-rul').textContent=v.ot?'—':v.rulH+' h';document.getElementById('rc-sub').textContent=v.id+' · Intervención requiere confirmación';selectPrio('p2');goTo('reconfig');}
+function rulColor(h,hasOT){if(hasOT)return'var(--info)';if(h<20)return'var(--crit)';if(h<40)return'var(--warn)';return'var(--ok)';}
+function rulPct(h){return Math.min(Math.round((h/120)*100),100);}
+function renderFleet(flashId=null){document.getElementById('fleet-count').textContent=vehicles.length;document.getElementById('fleet-tbody').innerHTML=vehicles.map(v=>{const hasOT=!!v.ot,col=rulColor(v.rulH,hasOT),pct=rulPct(v.rulH);let pillCls,pillLbl,dotCls,idCls,prioTxt,prioCls,rowCls;if(hasOT){pillCls='sp-i';pillLbl='PROGRAMADO';dotCls='sdi';idCls='aot';prioTxt='AGENDADO';prioCls='potc';rowCls='rot';}else if(v.status==='CRÍTICO'){pillCls='sp-c';pillLbl='CRÍTICO';dotCls='sdc';idCls='ac';prioTxt='P1 — ALTA';prioCls='p1c';rowCls='rc';}else if(v.status==='ALERTA'){pillCls='sp-w';pillLbl='ALERTA';dotCls='sdw';idCls='aw';prioTxt='P2 — MEDIA';prioCls='p2c';rowCls='rw';}else{pillCls='sp-o';pillLbl='ESTABLE';dotCls='sdo';idCls='ao';prioTxt='P3 — BAJA';prioCls='p3c';rowCls='';}
+const rulDisplay=hasOT?'Agendado':v.rulH+'h',rulIcon=hasOT?'ti-refresh':v.rulH<20?'ti-alert-triangle':'ti-hourglass',typeCol=v.id.startsWith('CAM')?'var(--tx3)':'var(--accent-l)',otChip=hasOT?`<span class="badge b-cyan" style="margin-left:5px;font-size:8px;">OT</span>`:'',errBadge=v.errors.length?`<span class="badge b-red" style="margin-left:5px;font-size:8px;">${v.errors.length} ERR</span>`:'',canView=!hasOT&&v.id==='BUS-089',viewAct=canView?`onclick="goTo('console')"`:'',viewDis=(!canView||hasOT)?'disabled style="opacity:.3;cursor:default;"':'',isNew=flashId===v.id;
+return`<tr class="${rowCls}${isNew?' new-row':''}"><td><span class="aid ${idCls}">${v.id}</span>${otChip}${errBadge}</td><td><div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx2);"><i class="ti ${v.icon}" style="font-size:12px;color:${typeCol};"></i>${v.type}</div></td><td style="font-size:11px;color:var(--tx3);">${v.route}</td><td><div class="spill ${pillCls}"><span class="sdot ${dotCls}"></span>${hasOT?'PROGRAMADO':pillLbl}</div></td><td><div class="rw-cell"><i class="ti ${rulIcon}" style="color:${col};font-size:11px;"></i><span class="rul-t" style="color:${col};">${rulDisplay}</span><div class="rul-tr"><div class="rul-f" style="width:${hasOT?100:pct}%;background:${col};"></div></div></div></td><td><span class="prio ${prioCls}">${prioTxt}</span></td><td><div style="display:flex;gap:4px;"><button class="btn-ghost-sm" ${viewAct} ${viewDis}><i class="ti ti-eye" style="font-size:9px;"></i> Ver</button><button class="btn-edit-sm" title="Reconfigurar" onclick="openReconfig('${v.id}')"><i class="ti ti-adjustments-horizontal"></i></button></div></td></tr>`;}).join('');}
+function updateKPIs(){const critCount=vehicles.filter(v=>v.status==='CRÍTICO'&&!v.ot).length,alertCount=vehicles.filter(v=>v.status==='ALERTA'&&!v.ot).length,activeVeh=vehicles.filter(v=>!v.ot),avgRul=activeVeh.length?Math.round(activeVeh.reduce((a,v)=>a+v.rulH,0)/activeVeh.length):0,avail=activeVeh.length?Math.round(((activeVeh.length-critCount)/activeVeh.length)*100):100;document.getElementById('kpi-total').textContent=vehicles.length;document.getElementById('kpi-crit').textContent=critCount+' / '+alertCount;document.getElementById('kpi-avail').textContent=avail+'%';document.getElementById('kpi-rul').textContent=avgRul+'h';document.getElementById('nav-alert-count').textContent=critCount+alertCount;}
+function renderChart(){const tableItems=vehicles.map(v=>({id:v.id,rulH:v.ot?120:v.rulH,color:rulColor(v.rulH,!!v.ot),lbl:v.id.replace('BUS-','').replace('CAM-',''),hi:true})),extraItems=extraBars.map(b=>({id:b.id,rulH:b.rulH,color:b.color,lbl:b.id.replace('BUS-','').replace('CAM-',''),hi:false})),all=[...tableItems,...extraItems].sort((a,b)=>a.rulH-b.rulH),maxH=Math.max(...all.map(x=>x.rulH),1),wrap=document.getElementById('rul-bars'),lbls=document.getElementById('rul-labels');wrap.innerHTML=all.map(b=>`<div class="mcb-col"><div class="mcb-bar${b.hi?' hi':''}" data-pct="${Math.round((b.rulH/maxH)*100)}" style="height:0;background:${b.color};opacity:${b.hi?.9:.5};" title="${b.id} · ${b.rulH}h"></div></div>`).join('');lbls.innerHTML=all.map(b=>`<div style="flex:1;text-align:center;font-size:8px;font-family:'JetBrains Mono',monospace;color:${b.hi?b.color:'var(--tx4)'};">${b.lbl}</div>`).join('');requestAnimationFrame(()=>setTimeout(()=>wrap.querySelectorAll('.mcb-bar').forEach(r=>{r.style.height=r.dataset.pct+'%';}),100));}
+function renderFleetStatus(){const crit=vehicles.filter(v=>v.status==='CRÍTICO'&&!v.ot).length,alrt=vehicles.filter(v=>v.status==='ALERTA'&&!v.ot).length,ok=vehicles.filter(v=>v.status==='ESTABLE'&&!v.ot).length,tot=vehicles.length||1,rows=[{lbl:'Operativos',c:'var(--ok)',pct:Math.round((ok/tot)*100),num:ok},{lbl:'En Alerta',c:'var(--warn)',pct:Math.round((alrt/tot)*100),num:alrt},{lbl:'Críticos',c:'var(--crit)',pct:Math.round((crit/tot)*100),num:crit},{lbl:'Con OT',c:'var(--info)',pct:Math.round((vehicles.filter(v=>v.ot).length/tot)*100),num:vehicles.filter(v=>v.ot).length}];document.getElementById('fleet-status-panel').innerHTML=rows.map((r,i)=>`<div class="fr"><div class="fl-l"><span class="fl-sw" style="background:${r.c};"></span>${r.lbl}</div><div style="display:flex;align-items:center;gap:7px;"><div class="fl-tr"><div class="fl-f" id="ff-${i}" style="width:0;background:${r.c};"></div></div><span class="fl-n" style="color:${r.c};">${r.num}</span></div></div>`).join('');setTimeout(()=>rows.forEach((_,i)=>{const el=document.getElementById('ff-'+i);if(el)el.style.width=rows[i].pct+'%';}),200);}
+function renderEvents(flashTime=null){document.getElementById('events-panel').innerHTML=`<div class="card-hdr"><i class="ti ti-activity" style="color:var(--violet);font-size:12px;"></i><span class="card-title">Eventos Prescriptivos</span><div class="badge b-violet" style="margin-left:6px;font-size:9px;"><i class="ti ti-cpu" style="font-size:8px;"></i> LSTM AI</div><span style="margin-left:auto;font-size:9px;color:var(--tx4);">Feed en tiempo real</span></div>`+events.map((e,i)=>`<div class="ev-item${i===0&&e.isNew?' ev-new':''}"><div class="ev-ico ei-${e.sev}"><i class="ti ${e.ic}"></i></div><div><div class="ev-meta"><span class="ev-time">${e.t}</span><span class="ev-lbl ${e.lcl}">${e.lbl}</span><div class="badge ${e.chip}">${e.chipT}</div></div><div class="ev-desc">${e.desc}</div></div></div>`).join('');events.forEach(e=>delete e.isNew);}
+function renderTimeline(){const steps=[{lbl:'Anomalía\ndetectada',done:true,ic:'ti-check'},{lbl:'Diagnóstico\nLSTM',done:true,ic:'ti-check'},{lbl:'Recursos\npre-asignados',done:true,ic:'ti-check'},{lbl:'Stock\ncongelado',done:true,ic:'ti-check'},{lbl:'Autorización\ncoordinador',active:true,ic:'ti-user-check'},{lbl:'OT aperturada\nen ERP',pending:true,ic:'ti-file-text'},{lbl:'Ejecución\nen taller',pending:true,ic:'ti-tool'}];document.getElementById('tl-rail').innerHTML=steps.map(s=>`<div class="tl-s ${s.done?'tl-d':''}"><div class="tl-n ${s.done?'tnd':s.active?'tna':'tnp'}"><i class="ti ${s.done?'ti-check':s.ic}" style="font-size:9px;"></i></div><div class="tl-t ${s.done?'tl-td':s.active?'tl-ta':''}" style="white-space:pre-line;">${s.lbl}</div></div>`).join('');}
+let selPrio='p2';
+function selectPrio(p){const cfg={p1:{cls:'poc',rr:'rrc',rd:'var(--crit)',sl:'P1 — CRÍTICO',sc:'var(--crit)'},p2:{cls:'pow',rr:'rrw',rd:'var(--warn)',sl:'P2 — MODERADO',sc:'var(--warn)'},p3:{cls:'poo',rr:'rro',rd:'var(--ok)',sl:'P3 — BAJA',sc:'var(--ok)'}};['p1','p2','p3'].forEach(k=>{document.getElementById('opt-'+k).className='po';document.getElementById('rr-'+k).className='rr';document.getElementById('rd-'+k).style.display='none';});document.getElementById('opt-'+p).classList.add(cfg[p].cls);document.getElementById('rr-'+p).classList.add(cfg[p].rr);const rd=document.getElementById('rd-'+p);rd.style.display='block';rd.style.background=cfg[p].rd;selPrio=p;const sp=document.getElementById('summ-prio');sp.textContent=cfg[p].sl;sp.style.color=cfg[p].sc;}
+function updateChars(){document.getElementById('char-count').textContent=document.getElementById('justif-txt').value.length+' / 500';}
+function applyChange(){const txt=document.getElementById('justif-txt').value.trim();if(!txt){const ta=document.getElementById('justif-txt');ta.style.borderColor='var(--crit)';ta.style.boxShadow='0 0 0 3px var(--crit-bg)';setTimeout(()=>{ta.style.borderColor='';ta.style.boxShadow='';},2200);return;}showToast();}
+function showToast(){const ot='OT-2026-'+Math.floor(Math.random()*9000+1000);document.getElementById('ot-num').textContent=ot;document.getElementById('toast').style.display='flex';setTimeout(()=>{document.getElementById('toast').style.display='none';const v=vehicles.find(x=>x.id===reconfigId);if(v){v.ot=ot;v.status='PROGRAMADO';}renderFleet();renderChart();renderFleetStatus();updateKPIs();goTo('dashboard');},3400);}
+(function(){const sb=document.querySelector('.sidebar'),main=document.getElementById('main-area'),sbar=document.getElementById('statusbar');sb.addEventListener('mouseenter',()=>{main.style.marginLeft='var(--sw-o)';sbar.style.left='var(--sw-o)';});sb.addEventListener('mouseleave',()=>{main.style.marginLeft='var(--sw)';sbar.style.left='var(--sw)';});})();
+renderErrorCodes();renderFleet();renderChart();renderFleetStatus();renderEvents();renderTimeline();updateKPIs();updateChars();selectPrio('p2');setSev('CRÍTICO');
+addLog('log-sys','[SISTEMA] SATELLITE-TRACK v2.4 iniciado');addLog('log-ok','[OK]     Telemetría activa — LSTM v3.1 en línea');addLog('log-info','[INFO]   4 unidades monitoreadas en tiempo real');addLog('log-sys','[SIM]    Consola lista para inyección de señales');
+</script>
+</body>
+</html>
